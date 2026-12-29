@@ -1,0 +1,127 @@
+{
+  "$schema": "https://orca.stably.ai/schemas/orca-plugin.v2.json",
+  "manifestVersion": 2,
+  "id": "opendesign-quota",
+  "name": "OpenDesign Quota",
+  "version": "0.2.0",
+  "description": "Multi-account OpenDesign Cloud quota and usage monitor with status bar tracking, sidebar management, browser sign-in with automatic session renewal, and Control Key support.",
+  "engines": {
+    "orca": ">=1.4.300"
+  },
+  "execution": "trusted-worker",
+  "pluginApi": 1,
+  "main": "src/worker.ts",
+  "contributes": {
+    "statusBarItems": [
+      {
+        "id": "quota",
+        "text": "OD --",
+        "icon": "gauge",
+        "tone": "neutral",
+        "tooltip": "OpenDesign Quota",
+        "alignment": "left",
+        "command": "openPanel"
+      }
+    ],
+    "panels": [
+      {
+        "id": "opendesign-quota",
+        "title": "OpenDesign Quota",
+        "icon": "gauge",
+        "entry": "src/panel.tsx",
+        "ui": "components"
+      }
+    ],
+    "commands": [
+      {
+        "id": "refresh",
+        "title": "OpenDesign Quota: Refresh All Accounts",
+        "when": "global"
+      },
+      {
+        "id": "openPanel",
+        "title": "OpenDesign Quota: Open Details Panel",
+        "when": "global"
+      },
+      {
+        "id": "cycleAccount",
+        "title": "OpenDesign Quota: Next Account",
+        "when": "global"
+      },
+      {
+        "id": "browserLogin",
+        "title": "OpenDesign Quota: Browser Login",
+        "when": "global"
+      }
+    ],
+    "settings": [
+      {
+        "key": "pollIntervalSeconds",
+        "title": "Poll interval (seconds)",
+        "description": "How often the worker refreshes quota for all enabled accounts.",
+        "type": "integer",
+        "default": 300,
+        "minimum": 60,
+        "maximum": 3600
+      },
+      {
+        "key": "apiBaseUrl",
+        "title": "Default API base URL",
+        "description": "Default OpenDesign API base URL (HTTPS only except localhost/127.0.0.1/[::1]).",
+        "type": "string",
+        "default": "https://amr-api.open-design.ai",
+        "placeholder": "https://amr-api.open-design.ai"
+      },
+      {
+        "key": "statusBarDisplay",
+        "title": "Status bar metric",
+        "description": "Show used percentage (like OpenDesign Quota) or remaining percentage (like Antigravity) in the status bar.",
+        "type": "string",
+        "default": "remaining",
+        "enum": [
+          "remaining",
+          "used"
+        ],
+        "enumLabels": [
+          "Remaining % (Antigravity style)",
+          "Used % (OpenDesign Quota style)"
+        ]
+      },
+      {
+        "key": "autoDiscoverLocal",
+        "title": "Auto-discover local sessions",
+        "description": "Automatically discover accounts from local session and CLI config files.",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "sessionFilePaths",
+        "title": "Local session / config file paths",
+        "description": "One path per line. Supports AgentUsageBar session JSON, raw Cookie headers, and AMR config.json (including multi-profile files).",
+        "type": "string",
+        "multiline": true,
+        "default": "~/.config/agent-usage-bar/opendesign-session.json\n~/.amr/config.json",
+        "placeholder": "~/.config/agent-usage-bar/opendesign-session.json"
+      },
+      {
+        "key": "browserProfilePath",
+        "title": "Browser sign-in profile path",
+        "description": "Chrome profile directory the plugin drives for OpenDesign browser sign-in and session renewal.",
+        "type": "string",
+        "default": "~/.opendesign-quota/browser-profile",
+        "placeholder": "~/.opendesign-quota/browser-profile"
+      }
+    ]
+  },
+  "capabilities": [
+    {
+      "kind": "settings:own"
+    },
+    {
+      "kind": "storage:own"
+    },
+    {
+      "kind": "secrets:own"
+    }
+  ]
+}
